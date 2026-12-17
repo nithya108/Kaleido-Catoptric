@@ -660,7 +660,7 @@
       window.addEventListener("resize",resize);
       document.addEventListener("visibilitychange",()=>{
         if(document.hidden)hiddenAt=performance.now();
-        else if(hiddenAt){startedAt+=performance.now()-hiddenAt;hiddenAt=0;updateRay();draw();}
+        else if(hiddenAt){if(!paused)startedAt+=performance.now()-hiddenAt;hiddenAt=0;updateRay();draw();}
       });
       makePuzzle(phaseIndex); resize(); requestAnimationFrame(animate);
     })();
