@@ -435,6 +435,7 @@
         $("missionTitle").textContent=p.title; $("missionCopy").textContent=p.copy;
         $("phaseCount").textContent=`${phaseIndex+1-level.first+1} / ${level.last-level.first+1}`;
         $("progressChip").textContent=`${Math.max(0,furthest-1)} / 25 phases restored`;
+        $("movesCount").textContent=`${moves} mirror ${moves===1?"turn":"turns"}`;
         const progress=$("levelProgress"); progress.innerHTML="";
         for(let i=level.first;i<=level.last;i++) {
           const seg=document.createElement("span"); if(i<furthest) seg.classList.add("done"); progress.appendChild(seg);
