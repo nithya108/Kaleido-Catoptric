@@ -165,7 +165,7 @@
         <div><div class="brand-name">SOLSTICE</div><div class="brand-sub">The Rose Window</div></div>
       </div>
       <div class="top-actions">
-        <div class="progress-chip" id="progressChip">0 / 25 phases restored</div>
+        <div class="progress-chip" id="progressChip" role="status" aria-live="polite">0 / 25 phases restored</div>
         <button class="icon-button" id="pauseButton" aria-label="Pause game" title="Pause">
           <svg viewBox="0 0 20 20" fill="none"><path d="M6.5 4.5v11m7-11v11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
         </button>
@@ -455,7 +455,8 @@
         const nav=$("phaseList"); nav.innerHTML="";
         for(let i=level.first-1;i<level.last;i++) {
           const b=document.createElement("button"); b.className="phase-button"; b.textContent=String(i+1).padStart(2,"0");
-          b.setAttribute("aria-label",`Phase ${i+1}${i<furthest?"":" locked"}`);
+          const phaseState=i<furthest-1?"completed":i>=furthest?"locked":"available";
+          b.setAttribute("aria-label",`Phase ${i+1}, ${phaseState}`);
           if(i===phaseIndex)b.setAttribute("aria-current","step");
           b.disabled=i>=furthest;
           if(i===phaseIndex)b.classList.add("active");
