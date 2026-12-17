@@ -174,7 +174,7 @@
       <section class="board-shell" aria-label="Puzzle board">
         <div class="board-head">
           <div><div class="board-kicker" id="phaseKicker">LEVEL 01 · PHASE 01</div><div class="objective">Guide sunlight into the receiver</div></div>
-          <div class="live-state"><span class="live-dot" id="liveDot"></span><span id="liveText">Ray idle</span></div>
+          <div class="live-state" role="status" aria-live="polite" aria-atomic="true"><span class="live-dot" id="liveDot" aria-hidden="true"></span><span id="liveText">Ray idle</span></div>
         </div>
         <div class="canvas-wrap" id="canvasWrap">
           <canvas id="gameCanvas" tabindex="0" aria-label="Puzzle board. Focus and use arrow keys to select a mirror, then press Enter or Space to rotate it." aria-describedby="canvasHint"></canvas>
