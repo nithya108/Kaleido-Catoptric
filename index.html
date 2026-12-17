@@ -271,7 +271,7 @@
       const $ = id => document.getElementById(id);
       const canvas = $("gameCanvas"), ctx = canvas.getContext("2d", { alpha:false });
       let phaseIndex = 0, furthest = loadProgress(), mirrors = [], ray = [], selectedMirrorIndex = 0;
-      let source, receiver, routeCells = [], obstacleCell = null, obstacleActive = false, startedAt = performance.now();
+      let source, receiver, routeCells = [], obstacleCell = null, obstacleCandidates = [], obstacleActive = false, startedAt = performance.now();
       let solved = false, paused = false, overlayMode = "", hintTimer = 0, toastTimer = 0, lastWinKey = "";
       let width = 0, height = 0, dpr = 1;
       let unit = 1;
@@ -324,10 +324,10 @@
           const pair=mirrors.find((m,i)=>i>0&&m.solution===mirrors[0].solution);
           if(pair) { mirrors[0].paired=true; pair.paired=true; }
         }
-        obstacleCell=null; obstacleActive=false; startedAt=performance.now();
+        obstacleCell=null; obstacleCandidates=[]; obstacleActive=false; startedAt=performance.now();
         if(level===4) {
-          const candidates=routeCells.slice(2,-2).filter(c=>!mirrors.some(m=>m.x===c.x&&m.y===c.y));
-          obstacleCell=candidates[Math.floor(candidates.length/2)]||null;
+          obstacleCandidates=routeCells.slice(2,-2).filter(c=>!mirrors.some(m=>m.x===c.x&&m.y===c.y));
+          obstacleCell=obstacleCandidates[0]||null;
         }
         ray=[]; solved=false; lastWinKey=""; updateInterface(); updateRay();
       }
@@ -351,9 +351,10 @@
         const level=phaseLevel(phaseIndex);
         const isMoving=level===4;
         let blockNow=false;
-        if(isMoving && obstacleCell) {
+        if(isMoving && obstacleCandidates.length) {
           const cycle=(now-startedAt)%3600;
           blockNow=cycle>550&&cycle<1850;
+          obstacleCell=obstacleCandidates[Math.floor(cycle/900)%obstacleCandidates.length];
           obstacleActive=blockNow;
         }
         const seen=new Set(), segments=[];
@@ -577,8 +578,8 @@
       }
       function drawObstacle(left,top,sc,now) {
         const c=cellCenter(obstacleCell.x,obstacleCell.y);
-        const active=obstacleActive, drift=Math.sin(now/430)*px(11), bob=Math.sin(now/180)*px(2);
-        ctx.save();ctx.translate(c.x+drift,c.y+bob);
+        const active=obstacleActive, bob=Math.sin(now/180)*px(2);
+        ctx.save();ctx.translate(c.x,c.y+bob);
         ctx.fillStyle=active?"rgba(90,110,123,.85)":"rgba(90,110,123,.36)";
         ctx.beginPath();ctx.moveTo(-px(10),px(8));ctx.lineTo(-px(6),-px(8));ctx.lineTo(px(5),-px(11));ctx.lineTo(px(11),px(4));ctx.lineTo(px(3),px(10));ctx.closePath();ctx.fill();
         ctx.strokeStyle=active?"rgba(191,205,203,.74)":"rgba(191,205,203,.38)";ctx.lineWidth=px(1);ctx.stroke();
