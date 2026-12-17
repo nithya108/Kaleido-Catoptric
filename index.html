@@ -280,7 +280,7 @@
       let solved = false, paused = false, overlayMode = "", hintTimer = 0, toastTimer = 0, lastWinKey = "", moves = 0;
       let width = 0, height = 0, dpr = 1;
       let unit = 1;
-      let pauseStartedAt = 0;
+      let pauseStartedAt = 0, hiddenAt = 0;
       const px = n => n * unit;
       const phaseLevel = index => LEVELS.findIndex(level => index + 1 >= level.first && index + 1 <= level.last);
       const clamp = (n,a,b) => Math.max(a,Math.min(b,n));
@@ -658,6 +658,10 @@
         else if(key==="h"){event.preventDefault();revealHint();}
       });
       window.addEventListener("resize",resize);
+      document.addEventListener("visibilitychange",()=>{
+        if(document.hidden)hiddenAt=performance.now();
+        else if(hiddenAt){startedAt+=performance.now()-hiddenAt;hiddenAt=0;updateRay();draw();}
+      });
       makePuzzle(phaseIndex); resize(); requestAnimationFrame(animate);
     })();
   </script>
