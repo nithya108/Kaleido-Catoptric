@@ -185,7 +185,7 @@
         </div>
         <div class="board-foot">
           <div class="legend"><span class="legend-item"><i class="legend-dot"></i>Sunlight</span><span class="legend-item"><i class="legend-dot receiver"></i>Solar receiver</span></div>
-          <span id="boardTip">The rose window remembers every ray.</span>
+          <div><span id="movesCount">0 mirror turns</span> · <span id="boardTip">The rose window remembers every ray.</span></div>
         </div>
       </section>
       <aside class="side">
@@ -272,7 +272,7 @@
       const canvas = $("gameCanvas"), ctx = canvas.getContext("2d", { alpha:false });
       let phaseIndex = 0, furthest = loadProgress(), mirrors = [], ray = [], selectedMirrorIndex = 0;
       let source, receiver, routeCells = [], obstacleCell = null, obstacleCandidates = [], obstacleActive = false, startedAt = performance.now();
-      let solved = false, paused = false, overlayMode = "", hintTimer = 0, toastTimer = 0, lastWinKey = "";
+      let solved = false, paused = false, overlayMode = "", hintTimer = 0, toastTimer = 0, lastWinKey = "", moves = 0;
       let width = 0, height = 0, dpr = 1;
       let unit = 1;
       let pauseStartedAt = 0;
@@ -329,7 +329,7 @@
           obstacleCandidates=routeCells.slice(2,-2).filter(c=>!mirrors.some(m=>m.x===c.x&&m.y===c.y));
           obstacleCell=obstacleCandidates[0]||null;
         }
-        ray=[]; solved=false; lastWinKey=""; updateInterface(); updateRay();
+        ray=[]; solved=false; moves=0; lastWinKey=""; updateInterface(); updateRay();
       }
       function direction(a,b) {
         const dx=Math.sign(b[0]-a[0]),dy=Math.sign(b[1]-a[1]);
@@ -401,7 +401,7 @@
         overlayMode=mode; const overlay=$("overlay"), card=$("overlayCard");
         if(mode==="win") {
           const last=phaseIndex===24;
-          card.innerHTML=`<div class="win-sun" aria-hidden="true">✦</div><h2>${last?"The rose is whole":"Light restored"}</h2><p>${last?"Every facet is aligned. The solstice sun fills the cathedral in color.":"Phase ${phaseIndex+1} is complete. A new light waits beyond the next arch."}</p><button class="primary-button" id="overlayContinue">${last?"Relive the journey":"Next phase"} &nbsp;→</button>`;
+          card.innerHTML=`<div class="win-sun" aria-hidden="true">✦</div><h2>${last?"The rose is whole":"Light restored"}</h2><p>${last?"Every facet is aligned. The solstice sun fills the cathedral in color.":`Phase ${phaseIndex+1} is complete in ${moves} mirror turns. A new light waits beyond the next arch.`}</p><button class="primary-button" id="overlayContinue">${last?"Relive the journey":"Next phase"} &nbsp;→</button>`;
           $("overlayContinue").addEventListener("click",()=>last?loadPhase(0):loadPhase(Math.min(24,phaseIndex+1)));
         } else {
           card.innerHTML=`<div class="paused-mark" aria-hidden="true">Ⅱ</div><h2>Light at rest</h2><p>Your mirrors are waiting. Take a moment, then continue where you left off.</p><button class="primary-button" id="overlayContinue">Resume</button>`;
@@ -422,6 +422,8 @@
         const m=mirrorAt(x,y); if(!m) return;
         selectedMirrorIndex=mirrors.indexOf(m);
         m.orientation=m.orientation==="/"?"\\":"/";
+        moves++;
+        $("movesCount").textContent=`${moves} mirror ${moves===1?"turn":"turns"}`;
         updateRay(); draw();
         if(m.paired&&!symmetryAligned()) showToast("The paired facets need the same angle.");
       }
