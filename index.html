@@ -177,8 +177,8 @@
           <div class="live-state"><span class="live-dot" id="liveDot"></span><span id="liveText">Ray idle</span></div>
         </div>
         <div class="canvas-wrap" id="canvasWrap">
-          <canvas id="gameCanvas" aria-label="Puzzle board. Tap a mirror to rotate it."></canvas>
-          <div class="canvas-hint">TAP A MIRROR TO FLIP ITS ANGLE</div>
+          <canvas id="gameCanvas" tabindex="0" aria-label="Puzzle board. Focus and use arrow keys to select a mirror, then press Enter or Space to rotate it." aria-describedby="canvasHint"></canvas>
+          <div class="canvas-hint" id="canvasHint">TAP A MIRROR TO FLIP ITS ANGLE</div>
           <div class="overlay" id="overlay" hidden>
             <div class="overlay-card" id="overlayCard"></div>
           </div>
