@@ -469,6 +469,7 @@
       function revealHint() {
         const next=mirrors.find(m=>m.orientation!==m.solution);
         if(next) {
+          mirrors.forEach(m=>{m.hint=false;});
           next.hint=true; hintTimer=performance.now()+1900;
           showToast(`Try turning the mirror at column ${next.x+1}, row ${next.y+1}.`);
         } else if(!symmetryAligned()) showToast("The paired facets must share the same angle.");
