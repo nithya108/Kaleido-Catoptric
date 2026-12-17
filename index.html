@@ -434,6 +434,7 @@
       }
       function updateInterface() {
         const levelIndex=phaseLevel(phaseIndex), level=LEVELS[levelIndex], p=PHASES[phaseIndex];
+        document.title=`Phase ${phaseIndex+1} — ${p.title} · Solstice`;
         $("phaseKicker").textContent=`LEVEL ${String(levelIndex+1).padStart(2,"0")} · PHASE ${String(phaseIndex+1).padStart(2,"0")}`;
         $("levelTitle").textContent=level.name;
         $("levelCaption").textContent=`Level ${levelIndex+1} of 10 · ${level.last-level.first+1} phases`;
