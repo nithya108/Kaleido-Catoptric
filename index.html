@@ -359,7 +359,7 @@
         }
         const seen=new Set(), segments=[];
         let x=source.x,y=source.y, dir=direction([source.x,source.y],[routeCells[1].x,routeCells[1].y]);
-        let reached=false, loop=false;
+        let reached=false, loop=false, blocked=false;
         for(let step=0;step<80;step++) {
           const state=`${x},${y},${dir.name}`;
           if(seen.has(state)) { loop=true; break; }
@@ -369,7 +369,7 @@
           x=nx;y=ny;
           if(x<0||y<0||x>=SIZE||y>=SIZE) break;
           if(x===receiver.x&&y===receiver.y) { reached=true; break; }
-          if(isMoving && obstacleCell && obstacleActive && x===obstacleCell.x&&y===obstacleCell.y) break;
+          if(isMoving && obstacleCell && obstacleActive && x===obstacleCell.x&&y===obstacleCell.y) { blocked=true; break; }
           const m=mirrorAt(x,y);
           if(m) {
             const out=m.orientation==="/" ? ({R:"U",U:"R",L:"D",D:"L"})[dir.name] : ({R:"D",D:"R",L:"U",U:"L"})[dir.name];
@@ -380,7 +380,7 @@
         const valid=reached&&!loop&&tideOpen(now)&&symmetryAligned();
         if(valid && !solved && !paused && !overlayMode) completePhase();
         $("liveDot").classList.toggle("active",reached);
-        $("liveText").textContent= reached ? (valid?"Receiver charged":!symmetryAligned()?"Align paired facets":!tideOpen()?`Waiting for ${tideType()}`:"Ray at receiver") : loop?"Ray loops":"Ray in motion";
+        $("liveText").textContent= reached ? (valid?"Receiver charged":!symmetryAligned()?"Align paired facets":!tideOpen()?`Waiting for ${tideType()}`:"Ray at receiver") : blocked?"Shadow blocks ray":loop?"Ray loops":"Ray in motion";
         if(phaseIsTide()) $("boardTip").textContent=`${tideType()==="ebb"?"Ebb":"Flood"} tide · receiver ${tideOpen(now)?"open":"closed"}`;
         else if(level===4) $("boardTip").textContent="The moving shade blocks the ray for a moment.";
         else $("boardTip").textContent="The rose window remembers every ray.";
