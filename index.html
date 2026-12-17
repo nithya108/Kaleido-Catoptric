@@ -178,7 +178,7 @@
         </div>
         <div class="canvas-wrap" id="canvasWrap">
           <canvas id="gameCanvas" tabindex="0" aria-label="Puzzle board. Focus and use arrow keys to select a mirror, then press Enter or Space to rotate it." aria-describedby="canvasHint"></canvas>
-          <div class="canvas-hint" id="canvasHint">TAP A MIRROR TO FLIP ITS ANGLE</div>
+          <div class="canvas-hint" id="canvasHint">TAP A MIRROR TO FLIP · KEYBOARD: ARROWS TO SELECT, ENTER TO FLIP</div>
           <div class="overlay" id="overlay" hidden>
             <div class="overlay-card" id="overlayCard"></div>
           </div>
@@ -270,7 +270,7 @@
       const DIRS = [{x:1,y:0,name:"R"},{x:0,y:1,name:"D"},{x:-1,y:0,name:"L"},{x:0,y:-1,name:"U"}];
       const $ = id => document.getElementById(id);
       const canvas = $("gameCanvas"), ctx = canvas.getContext("2d", { alpha:false });
-      let phaseIndex = 0, furthest = loadProgress(), mirrors = [], ray = [];
+      let phaseIndex = 0, furthest = loadProgress(), mirrors = [], ray = [], selectedMirrorIndex = 0;
       let source, receiver, routeCells = [], obstacleCell = null, obstacleActive = false, startedAt = performance.now();
       let solved = false, paused = false, overlayMode = "", hintTimer = 0, toastTimer = 0, lastWinKey = "";
       let width = 0, height = 0, dpr = 1;
@@ -317,6 +317,7 @@
         receiver={x:route.points[route.points.length-1][0],y:route.points[route.points.length-1][1]};
         routeCells=path.map(([x,y])=>({x,y}));
         mirrors=turns.map((m,i)=>({...m,orientation: i===0 ? (m.solution==="/"?"\\":"/") : (i%2===0 ? (m.solution==="/"?"\\":"/") : m.solution)}));
+        selectedMirrorIndex=0;
         const level=phaseLevel(index);
         const symmetry=level===7;
         if(symmetry && mirrors.length>1) {
@@ -418,6 +419,7 @@
       function rotateAt(x,y) {
         if(paused||solved) return;
         const m=mirrorAt(x,y); if(!m) return;
+        selectedMirrorIndex=mirrors.indexOf(m);
         m.orientation=m.orientation==="/"?"\\":"/";
         updateRay(); draw();
         if(m.paired&&!symmetryAligned()) showToast("The paired facets need the same angle.");
@@ -559,8 +561,9 @@
         ctx.restore();
       }
       function drawMirror(left,top,sc,m,now) {
-        const c=cellCenter(m.x,m.y),size=px(CELL);
+        const c=cellCenter(m.x,m.y),selected=document.activeElement===canvas&&mirrors[selectedMirrorIndex]===m;
         ctx.save();ctx.translate(c.x,c.y);
+        if(selected){ctx.strokeStyle="rgba(247,223,155,.9)";ctx.lineWidth=px(2);ctx.beginPath();ctx.arc(0,0,px(25),0,Math.PI*2);ctx.stroke();}
         if(m.hint&&now<hintTimer){ctx.strokeStyle="rgba(242,218,141,.9)";ctx.lineWidth=px(2);ctx.beginPath();ctx.arc(0,0,px(25+Math.sin(now/80)*2),0,Math.PI*2);ctx.stroke();}
         ctx.fillStyle=m.paired?"rgba(201,157,93,.19)":"rgba(98,143,151,.16)";ctx.beginPath();ctx.roundRect(-px(19),-px(19),px(38),px(38),px(9));ctx.fill();
         ctx.strokeStyle=m.paired?"rgba(229,190,117,.6)":"rgba(178,205,199,.3)";ctx.lineWidth=px(1);ctx.stroke();
@@ -609,6 +612,16 @@
         requestAnimationFrame(animate);
       }
       canvas.addEventListener("pointerdown",handlePointer);
+      canvas.addEventListener("keydown",event=>{
+        if(!mirrors.length)return;
+        if(["ArrowRight","ArrowDown"].includes(event.key)){
+          event.preventDefault();selectedMirrorIndex=(selectedMirrorIndex+1)%mirrors.length;draw();
+        }else if(["ArrowLeft","ArrowUp"].includes(event.key)){
+          event.preventDefault();selectedMirrorIndex=(selectedMirrorIndex+mirrors.length-1)%mirrors.length;draw();
+        }else if(["Enter"," "].includes(event.key)){
+          event.preventDefault();const m=mirrors[selectedMirrorIndex];rotateAt(m.x,m.y);
+        }
+      });
       $("restartButton").addEventListener("click",resetPhase);
       $("resetButton").addEventListener("click",resetPhase);
       $("pauseButton").addEventListener("click",()=>paused?resume():pause());
