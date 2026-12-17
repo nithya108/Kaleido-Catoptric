@@ -446,6 +446,7 @@
         for(let i=level.first-1;i<level.last;i++) {
           const b=document.createElement("button"); b.className="phase-button"; b.textContent=String(i+1).padStart(2,"0");
           b.setAttribute("aria-label",`Phase ${i+1}${i<furthest?"":" locked"}`);
+          if(i===phaseIndex)b.setAttribute("aria-current","step");
           b.disabled=i>=furthest;
           if(i===phaseIndex)b.classList.add("active");
           if(i<furthest-1)b.classList.add("complete");
