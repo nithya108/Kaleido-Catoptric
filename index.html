@@ -630,6 +630,13 @@
         const level=LEVELS[Number(event.target.value)];
         if(level&&level.first<=furthest)loadPhase(level.first-1);
       });
+      window.addEventListener("keydown",event=>{
+        if(event.altKey||event.ctrlKey||event.metaKey||/^(INPUT|SELECT|TEXTAREA)$/.test(event.target.tagName))return;
+        const key=event.key.toLowerCase();
+        if(key==="p"){event.preventDefault();paused?resume():pause();}
+        else if(key==="r"){event.preventDefault();resetPhase();}
+        else if(key==="h"){event.preventDefault();revealHint();}
+      });
       window.addEventListener("resize",resize);
       makePuzzle(phaseIndex); resize(); requestAnimationFrame(animate);
     })();
