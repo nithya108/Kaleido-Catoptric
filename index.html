@@ -274,6 +274,7 @@
       const DIRS = [{x:1,y:0,name:"R"},{x:0,y:1,name:"D"},{x:-1,y:0,name:"L"},{x:0,y:-1,name:"U"}];
       const $ = id => document.getElementById(id);
       const canvas = $("gameCanvas"), ctx = canvas.getContext("2d", { alpha:false });
+      const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
       let phaseIndex = 0, furthest = loadProgress(), mirrors = [], ray = [], selectedMirrorIndex = 0;
       let source, receiver, routeCells = [], obstacleCell = null, obstacleCandidates = [], obstacleActive = false, startedAt = performance.now();
       let solved = false, paused = false, overlayMode = "", hintTimer = 0, toastTimer = 0, lastWinKey = "", moves = 0;
@@ -513,7 +514,8 @@
             ctx.fillStyle=isOpen?"rgba(73,154,151,.055)":"rgba(62,115,133,.13)";
             ctx.fillRect(x0,waterY,board,y0+board-waterY);
             ctx.strokeStyle=isOpen?"rgba(120,210,191,.32)":"rgba(105,177,192,.35)";ctx.lineWidth=px(1.2);
-          ctx.beginPath();ctx.moveTo(x0,waterY);for(let xx=0;xx<=board;xx+=px(8))ctx.lineTo(x0+xx,waterY+Math.sin((xx/sc/32)+now/310)*px(2));ctx.stroke();
+          const waveTime=reducedMotion.matches?0:now;
+          ctx.beginPath();ctx.moveTo(x0,waterY);for(let xx=0;xx<=board;xx+=px(8))ctx.lineTo(x0+xx,waterY+Math.sin((xx/sc/32)+waveTime/310)*px(2));ctx.stroke();
         }
         drawAxis(left,top,sc);
         drawPath(left,top,sc,now);
@@ -536,13 +538,13 @@
       function drawPath(left,top,sc,now) {
         if(ray.length<1)return;
         ctx.save();ctx.lineCap="round";ctx.lineJoin="round";
-        const tide=phaseIsTide(), glow=tideOpen(now);
+        const tide=phaseIsTide(), glow=tideOpen(now), dashTime=reducedMotion.matches?0:now;
         for(const seg of ray) {
           const x1=left+px(PAD+(seg.x1+.5)*CELL),y1=top+px(PAD+(seg.y1+.5)*CELL);
           const x2=left+px(PAD+(seg.x2+.5)*CELL),y2=top+px(PAD+(seg.y2+.5)*CELL);
           ctx.strokeStyle="rgba(255,221,130,.12)";ctx.lineWidth=px(13);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
           ctx.strokeStyle=tide&&!glow?"rgba(255,209,127,.38)":"rgba(255,226,151,.86)";ctx.lineWidth=px(3.2);
-          ctx.setLineDash([px(7),px(9)]);ctx.lineDashOffset=-(now/47)%px(16);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+          ctx.setLineDash([px(7),px(9)]);ctx.lineDashOffset=-(dashTime/47)%px(16);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
           ctx.setLineDash([]);
         }
         ctx.restore();
@@ -585,7 +587,7 @@
       }
       function drawObstacle(left,top,sc,now) {
         const c=cellCenter(obstacleCell.x,obstacleCell.y);
-        const active=obstacleActive, bob=Math.sin(now/180)*px(2);
+        const active=obstacleActive,bob=Math.sin((reducedMotion.matches?0:now)/180)*px(2);
         ctx.save();ctx.translate(c.x,c.y+bob);
         ctx.fillStyle=active?"rgba(90,110,123,.85)":"rgba(90,110,123,.36)";
         ctx.beginPath();ctx.moveTo(-px(10),px(8));ctx.lineTo(-px(6),-px(8));ctx.lineTo(px(5),-px(11));ctx.lineTo(px(11),px(4));ctx.lineTo(px(3),px(10));ctx.closePath();ctx.fill();
