@@ -280,7 +280,10 @@
       const phaseLevel = index => LEVELS.findIndex(level => index + 1 >= level.first && index + 1 <= level.last);
       const clamp = (n,a,b) => Math.max(a,Math.min(b,n));
       function loadProgress() {
-        try { return clamp(Number(localStorage.getItem("solstice-furthest") || 1),1,26); }
+        try {
+          const stored=Number(localStorage.getItem("solstice-furthest"));
+          return Number.isInteger(stored)&&stored>=1&&stored<=26?stored:1;
+        }
         catch (error) { console.warn("Progress could not be loaded.", error); return 1; }
       }
       function saveProgress() {
